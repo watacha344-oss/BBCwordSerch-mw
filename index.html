@@ -118,6 +118,26 @@
     margin-bottom: 16px;
   }
   .result-count b { color: var(--ink); }
+  .pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 28px 0 0;
+  }
+  .page-btn {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 6px 11px;
+    font-size: 13px;
+    min-width: 36px;
+  }
+  .page-btn:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+  .page-btn:disabled { color: var(--rule-faint); border-color: var(--rule-faint); cursor: default; }
+  .page-btn.current { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .pager-gap { color: var(--ink-soft); padding: 0 4px; }
   .sentence-card {
     border-bottom: 1px solid var(--rule-faint);
     padding: 18px 2px;
@@ -186,6 +206,10 @@
 
 <script>
 let articles = [];
+const PAGE_SIZE = 20;      // 1ページに表示する例文数
+let currentResults = [];   // 検索でヒットした例文({sentence, article})の全件
+let currentWord = '';
+let currentPage = 1;
 
 function setStatus(text) {
   document.getElementById('statusText').textContent = text;
@@ -275,10 +299,50 @@ function search(word) {
     return;
   }
 
-  const countHtml = `<div class="result-count"><b>${found.length}</b>件の例文が見つかりました</div>`;
-  const cards = found.slice(0, 60).map(({ sentence, article }) => `
+  currentResults = found;
+  currentWord = word;
+  renderPage(1, false);
+}
+
+function paginationHtml(totalPages) {
+  if (totalPages <= 1) return '';
+  const btn = (label, page, disabled, current) =>
+    `<button class="page-btn${current ? ' current' : ''}" data-page="${page}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+  // 1ページ目・最終ページ・現在ページ付近だけ番号を出し、間は「…」にする
+  const pages = [];
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
+      pages.push(p);
+    } else if (pages[pages.length - 1] !== '…') {
+      pages.push('…');
+    }
+  }
+
+  let html = '<nav class="pager">';
+  html += btn('← 前へ', currentPage - 1, currentPage === 1, false);
+  for (const p of pages) {
+    html += p === '…'
+      ? '<span class="pager-gap">…</span>'
+      : btn(String(p), p, p === currentPage, p === currentPage);
+  }
+  html += btn('次へ →', currentPage + 1, currentPage === totalPages, false);
+  html += '</nav>';
+  return html;
+}
+
+function renderPage(page, scrollToTop) {
+  const resultsEl = document.getElementById('results');
+  const totalPages = Math.max(1, Math.ceil(currentResults.length / PAGE_SIZE));
+  currentPage = Math.min(Math.max(1, page), totalPages);
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = currentResults.slice(start, start + PAGE_SIZE);
+
+  const countHtml = `<div class="result-count"><b>${currentResults.length}</b>件の例文が見つかりました(${start + 1}〜${start + pageItems.length}件目を表示)</div>`;
+  const cards = pageItems.map(({ sentence, article }) => `
     <div class="sentence-card">
-      <p>${highlightWord(sentence, word)}</p>
+      <p>${highlightWord(sentence, currentWord)}</p>
       <div class="meta">
         <span class="tag">${escapeHtml(article.tag || '')}</span>
         <span>${timeAgo(article.pubDate)}</span>
@@ -287,8 +351,18 @@ function search(word) {
     </div>
   `).join('');
 
-  resultsEl.innerHTML = countHtml + cards;
+  resultsEl.innerHTML = countHtml + cards + paginationHtml(totalPages);
+
+  if (scrollToTop) {
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
+
+document.getElementById('results').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-page]');
+  if (!btn || btn.disabled) return;
+  renderPage(Number(btn.dataset.page), true);
+});
 
 document.getElementById('searchBtn').addEventListener('click', () => search(document.getElementById('wordInput').value));
 document.getElementById('wordInput').addEventListener('keydown', (e) => {
