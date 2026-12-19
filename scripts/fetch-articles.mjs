@@ -19,7 +19,7 @@ const FEEDS = [
 ];
 
 const DATA_PATH = 'data/articles.json';
-const MAX_ARTICLES = 10000;
+const MAX_ARTICLES = 15000;    // GitHub rejects files over 100MB; ~5KB/article keeps this under that
 const MAX_NEW_PER_RUN = 200;   // safety cap so one run can't fetch forever
 const BODY_CHAR_LIMIT = 6000;  // per-article cap so the JSON file stays reasonable
 const REQUEST_DELAY_MS = 250;  // be polite to BBC's servers between article fetches
