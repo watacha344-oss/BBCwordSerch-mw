@@ -3,10 +3,15 @@ name: Fetch BBC Articles
 on:
   schedule:
     - cron: '0 */3 * * *'   # every 3 hours, UTC
+  push:                   # run once right after the storage code changes on main
+    branches: [main]
+    paths: ['scripts/**']
   workflow_dispatch: {}       # lets you trigger it manually from the Actions tab
 
 permissions:
   contents: write
+
+concurrency: fetch-bbc
 
 jobs:
   fetch:
@@ -27,6 +32,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/articles.json
+          git add -A data
           git diff --staged --quiet || git commit -m "Update BBC articles ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
           git push
