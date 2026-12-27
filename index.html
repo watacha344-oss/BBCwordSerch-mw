@@ -9,8 +9,15 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+  /* 題字だけのフォント(Newsreader Bold Italic、SIL OFL 1.1)。起動の1コマ目から使うので中に入れておく */
+  @font-face {
+    font-family: 'Newsreader Title';
+    font-weight: 700;
+    font-style: italic;
+    src: url(data:font/woff;base64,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) format('woff');
+  }
   :root {
     --bg: #ffffff;
     --ink: #0a0a0a;
@@ -43,7 +50,7 @@
     gap: 8px;
   }
   header h1 {
-    font-family: 'Newsreader', serif;
+    font-family: 'Newsreader Title', 'Newsreader', serif;
     font-weight: 700;
     font-style: italic;
     font-size: 30px;
@@ -63,6 +70,7 @@
   }
   input[type="text"] {
     flex: 1;
+    min-width: 0;
     font-family: 'Newsreader', serif;
     font-size: 21px;
     padding: 12px 14px;
@@ -81,6 +89,7 @@
     background: var(--ink);
     color: var(--bg);
     padding: 0 22px;
+    white-space: nowrap;
   }
   button:hover { background: var(--bg); color: var(--ink); }
   .status-bar {
@@ -166,6 +175,12 @@
     border: 1px solid var(--rule-faint);
     padding: 2px 8px;
   }
+  /* 起動アニメーションの間、題字と罫線は canvas 側が描く */
+  #splash { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10; }
+  .splashing h1 { visibility: hidden; }
+  .sub { transition: opacity .2s; }
+  .splashing .sub { opacity: 0; transition: none; }
+  .splashing header { border-bottom-color: transparent; }
   footer {
     margin-top: 40px;
     font-size: 11px;
@@ -205,143 +220,142 @@
 </div>
 
 <script>
-let articles = [];
-const PAGE_SIZE = 20;      // 1ページに表示する例文数
-let currentResults = [];   // 検索でヒットした例文({sentence, article})の全件
-let currentWord = '';
+// 起動アニメーション(1.2秒)。黒い画面が上下から閉じて、見出しの太い罫線になる。
+(() => {
+  const LENGTH = 1200;
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (document.hidden || (nav && nav.type === 'back_forward')
+    || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const root = document.documentElement;
+  const h1 = document.querySelector('header h1');
+  const header = document.querySelector('header');
+  const TITLE = h1.textContent;
+  const INK = '#0a0a0a';
+  const FONT = "italic 700 30px 'Newsreader Title', 'Newsreader', serif";
+  const canvas = document.createElement('canvas');
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  canvas.id = 'splash';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.append(canvas);
+  root.classList.add('splashing');
+
+  const part = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const mix = (a, b, k) => a + (b - a) * k;
+  const easeOut = (v) => 1 - (1 - v) ** 4;
+  const easeInOut = (v) => v < .5 ? 4 * v ** 3 : 1 - (2 - 2 * v) ** 3 / 2;
+  let letters = null;
+
+  // 1文字ずつの位置を、見出し(字間 -0.01em)と同じになるように求める
+  function measure() {
+    c.font = FONT;
+    letters = [...TITLE].map((ch, i) => [ch, c.measureText(TITLE.slice(0, i)).width - .3 * i]);
+  }
+  function title(x, y, scale, color) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.font = FONT;
+    c.fillStyle = color;
+    for (const [ch, dx] of letters) c.fillText(ch, dx, 0);
+    c.restore();
+  }
+
+  function draw(t) {
+    const W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(3, devicePixelRatio || 1);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+
+    // 行き先(本物の見出しと罫線)は、読み込みで動くことがあるので毎回測る
+    const box = h1.getBoundingClientRect(), head = header.getBoundingClientRect();
+    const go = easeInOut(part(t, .38, .98)), up = easeOut(part(t, .02, .28));
+    const top = mix(0, head.bottom - 4, go), bottom = mix(H, head.bottom, go);
+    const left = mix(0, head.left, go), right = mix(W, head.right, go);
+    const plate = [left, top, right - left, bottom - top];
+    c.fillStyle = INK;
+    c.fillRect(...plate);
+    if (!letters) return;
+
+    c.font = FONT;
+    const m = c.measureText(TITLE);
+    const width = m.width - .3 * TITLE.length;
+    const baseline = box.top + (box.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    const big = Math.min(1.5, (W - 48) / width);
+    const scale = mix(big, 1, go);
+    const x = mix((W - width * big) / 2, box.left, go), y = mix(H * .48, baseline, go);
+    // 黒い面の外は黒、中は白で描く
+    if (go > 0) title(x, y, scale, INK);
+    c.save();
+    c.beginPath();
+    c.rect(...plate);
+    c.clip();
+    if (go > 0) c.fillRect(...plate);
+    if (up < 1) {
+      c.beginPath();
+      c.rect(0, y - 34 * big, W, 44 * big);
+      c.clip();
+    }
+    title(x, y + (1 - up) * 46 * big, scale, '#fff');
+    c.restore();
+  }
+
+  let done = false, last = 0, time = 0;
+  function finish() {
+    if (done) return;
+    done = true;
+    root.classList.remove('splashing');
+    canvas.remove();
+    document.removeEventListener('visibilitychange', finish);
+    removeEventListener('keydown', finish);
+  }
+  function tick(now) {
+    if (done) return;
+    // 端末が一瞬止まっても動きが飛ばないように、1コマで進む時間に上限をつける
+    if (last) time += Math.min(50, now - last);
+    last = now;
+    if (time >= LENGTH) return finish();
+    draw(time / LENGTH);
+    requestAnimationFrame(tick);
+  }
+  // 触るか、キーを押すか、ほかのアプリへ移ったら、すぐ終える。何があっても4秒で必ず終える
+  canvas.addEventListener('pointerdown', finish);
+  addEventListener('keydown', finish);
+  document.addEventListener('visibilitychange', finish);
+  setTimeout(finish, 4000);
+
+  draw(0);
+  const start = () => { measure(); requestAnimationFrame(tick); };
+  Promise.race([document.fonts.load(FONT, TITLE), new Promise((r) => setTimeout(r, 300))]).then(start, start);
+})();
+</script>
+
+<script>
+// 記事の読み込みと検索は search-worker.js が行い、ここは表示だけを受け持つ
+const worker = new Worker('search-worker.js');
+let searchId = 0;          // 最後に頼んだ検索の番号。古い結果が遅れて届いても表示しない
+let searchingTimer = null;
 let currentPage = 1;
+let scrollOnResult = false;
+
+const resultsEl = document.getElementById('results');
+const showMessage = (text) => { resultsEl.innerHTML = `<div class="empty">${escapeHtml(text)}</div>`; };
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 function setStatus(text) {
   document.getElementById('statusText').textContent = text;
 }
 
-function updateStamp() {
-  const stamp = document.getElementById('stamp');
-  if (articles.length === 0) {
-    stamp.textContent = '記事: 0件';
-    return;
-  }
-  const latest = articles.reduce((max, a) => {
-    const t = new Date(a.fetchedAt).getTime();
-    return t > max ? t : max;
-  }, 0);
-  const d = new Date(latest);
-  stamp.innerHTML = `記事: ${articles.length}件<br>最終取得: ${d.toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}`;
-}
-
-const DATA_CACHE = 'bbc-data';   // service-worker.js と同じ名前
-
-// 1か月分を読む。版(v)が同じなら端末に保存したものを使い、通信しない。
-async function loadMonth(cache, { month, v }) {
-  const path = `data/${month}.json`;
-  const url = `${path}?v=${v}`;
-  const hit = cache && await cache.match(url);
-  if (hit) return hit.json();
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (cache) {
-      const copy = res.clone();
-      await cache.delete(path, { ignoreSearch: true });
-      await cache.put(url, copy).catch(() => {});  // 空き容量が足りなくても表示は続ける
-    }
-    return await res.json();
-  } catch (e) {
-    // 圏外なら、前の版でも保存してあるものを使う
-    const old = cache && await cache.match(path, { ignoreSearch: true });
-    if (old) return old.json();
-    throw e;
-  }
-}
-
-async function loadIndex(cache) {
-  const url = 'data/index.json';
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (res.status === 404) return { index: null };
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (cache) await cache.put(url, res.clone()).catch(() => {});
-    return { index: await res.json() };
-  } catch (e) {
-    const old = cache && await cache.match(url);
-    if (old) return { index: await old.json(), offline: true };
-    throw e;
-  }
-}
-
-async function loadData() {
-  setStatus('データを読み込んでいます…');
-  try {
-    const cache = 'caches' in window ? await caches.open(DATA_CACHE).catch(() => null) : null;
-    const { index, offline } = await loadIndex(cache);
-    if (!index) {
-      // 月別のファイルがまだないとき(初回のActionsが終わるまで)は、分割する前のファイルを読む
-      const res = await fetch('data/articles.json');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      articles = await res.json();
-      setStatus('読み込み完了');
-    } else {
-      let done = 0;
-      const total = index.months.length;
-      const parts = await Promise.allSettled(index.months.map(async (m) => {
-        const list = await loadMonth(cache, m);
-        setStatus(`データを読み込んでいます… ${++done}/${total}か月分`);
-        return list;
-      }));
-      const loaded = parts.filter((p) => p.status === 'fulfilled');
-      if (total && !loaded.length) throw parts[0].reason;
-      articles = loaded.flatMap((p) => p.value);
-      if (cache) {
-        // 一覧からなくなった古い月を端末からも消す
-        const keep = new Set(['index.json', ...index.months.map((m) => m.month + '.json')]);
-        for (const req of await cache.keys()) {
-          if (!keep.has(new URL(req.url).pathname.split('/').pop())) await cache.delete(req);
-        }
-      }
-      const missing = total - loaded.length;
-      setStatus(missing ? `${missing}か月分を読み込めませんでした。「最新データを再読込」を押してください`
-        : offline ? 'オフライン: 保存した記事を表示しています'
-        : articles.length ? '読み込み完了' : 'まだ記事がありません(初回のActions実行を待ってください)');
-    }
-  } catch (e) {
-    setStatus('データの読み込みに失敗しました: ' + e.message);
-    // 再読込に失敗しても、すでに読み込んだ記事はそのまま使えるように残す
-  }
-  updateStamp();
-}
-
-// 省略形(Mr. / U.S. / No. など)で終わっていたら、文の終わりではないので次とつなげる
-const ABBREVIATION = /(?:^|[\s("'“‘])(?:Mr|Mrs|Ms|Dr|Prof|Sgt|Lt|Col|Gen|Capt|Rev|Hon|St|Jr|Sr|vs|No|Ltd|Inc|Co|(?:[A-Z]\.)*[A-Z])\.$/;
-
-function splitSentences(text) {
-  if (!text) return [];
-  const cleaned = text.replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
-  // 「. ! ?」(と閉じる引用符)のあとが空白で、次が文の始まりらしいところだけで区切る。
-  // 3.5 や bbc.com の点では区切らない。
-  const parts = cleaned.split(/(?<=[.!?]["'”’)]*) (?=["'“‘(]*[A-Z0-9£$€])/);
-  const sentences = [];
-  let buffer = '';
-  for (const part of parts) {
-    buffer = buffer ? buffer + ' ' + part : part;
-    if (!ABBREVIATION.test(buffer)) {
-      sentences.push(buffer);
-      buffer = '';
-    }
-  }
-  if (buffer) sentences.push(buffer);
-  // 本文の最後が途中で切れているときは、その切れはしを出さない
-  if (sentences.length > 1 && !/[.!?]["'”’)]*$/.test(sentences.at(-1))) sentences.pop();
-  return sentences.filter(s => s.split(' ').length >= 3);
-}
-
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function highlightWord(sentence, word) {
-  const escaped = escapeHtml(sentence);
-  const re = new RegExp('\\b(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi');
-  return escaped.replace(re, '<mark>$1</mark>');
+function updateStamp(count, latest) {
+  const time = new Date(latest).toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  document.getElementById('stamp').innerHTML = count ? `記事: ${count}件<br>最終取得: ${time}` : '記事: 0件';
 }
 
 function timeAgo(pubDate) {
@@ -351,40 +365,16 @@ function timeAgo(pubDate) {
 }
 
 function search(word) {
-  const resultsEl = document.getElementById('results');
   word = word.trim();
+  clearTimeout(searchingTimer);
+  searchId++;
   if (!word) {
-    resultsEl.innerHTML = '<div class="empty">検索したい英単語を入力してください。</div>';
+    showMessage('検索したい英単語を入力してください。');
     return;
   }
-  if (articles.length === 0) {
-    resultsEl.innerHTML = '<div class="empty">まだ記事がありません。しばらくしてから「最新データを再読込」を押してください。</div>';
-    return;
-  }
-
-  const re = new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-  const found = [];
-  const seenSentences = new Set();
-  const sorted = [...articles].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-
-  for (const article of sorted) {
-    const allText = article.title + '. ' + article.description + ' ' + (article.body || '');
-    for (const s of splitSentences(allText)) {
-      if (re.test(s) && !seenSentences.has(s)) {
-        seenSentences.add(s);
-        found.push({ sentence: s, article });
-      }
-    }
-  }
-
-  if (found.length === 0) {
-    resultsEl.innerHTML = `<div class="empty">「${escapeHtml(word)}」を含む例文は見つかりませんでした。</div>`;
-    return;
-  }
-
-  currentResults = found;
-  currentWord = word;
-  renderPage(1, false);
+  scrollOnResult = false;
+  searchingTimer = setTimeout(() => showMessage('検索しています…'), 150);
+  worker.postMessage({ type: 'search', id: searchId, word });
 }
 
 function paginationHtml(totalPages) {
@@ -414,46 +404,54 @@ function paginationHtml(totalPages) {
   return html;
 }
 
-function renderPage(page, scrollToTop) {
-  const resultsEl = document.getElementById('results');
-  const totalPages = Math.max(1, Math.ceil(currentResults.length / PAGE_SIZE));
-  currentPage = Math.min(Math.max(1, page), totalPages);
-
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = currentResults.slice(start, start + PAGE_SIZE);
-
-  const countHtml = `<div class="result-count"><b>${currentResults.length}</b>件の例文が見つかりました(${start + 1}〜${start + pageItems.length}件目を表示)</div>`;
-  const cards = pageItems.map(({ sentence, article }) => `
+function renderResult(r) {
+  if (r.id !== searchId) return;
+  clearTimeout(searchingTimer);
+  if (r.noData) {
+    showMessage('まだ記事がありません。しばらくしてから「最新データを再読込」を押してください。');
+    return;
+  }
+  if (!r.total) {
+    showMessage(`「${r.word}」を含む例文は見つかりませんでした。`);
+    return;
+  }
+  currentPage = r.page;
+  const countHtml = `<div class="result-count"><b>${r.total}</b>件の例文が見つかりました(${r.start + 1}〜${r.start + r.items.length}件目を表示)</div>`;
+  const cards = r.items.map(({ parts, tag, pubDate, link }) => `
     <div class="sentence-card">
-      <p>${highlightWord(sentence, currentWord)}</p>
+      <p>${parts.map((p, i) => i % 2 ? `<mark>${escapeHtml(p)}</mark>` : escapeHtml(p)).join('')}</p>
       <div class="meta">
-        <span class="tag">${escapeHtml(article.tag || '')}</span>
-        <span>${timeAgo(article.pubDate)}</span>
-        ${article.link ? `<a href="${escapeHtml(article.link)}" target="_blank" rel="noopener">記事を見る →</a>` : ''}
+        <span class="tag">${escapeHtml(tag || '')}</span>
+        <span>${timeAgo(pubDate)}</span>
+        ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener">記事を見る →</a>` : ''}
       </div>
     </div>
   `).join('');
-
-  resultsEl.innerHTML = countHtml + cards + paginationHtml(totalPages);
-
-  if (scrollToTop) {
-    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  resultsEl.innerHTML = countHtml + cards + paginationHtml(r.totalPages);
+  if (scrollOnResult) resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-document.getElementById('results').addEventListener('click', (e) => {
+worker.onmessage = ({ data }) => {
+  if (data.type === 'status') setStatus(data.text);
+  else if (data.type === 'loaded') updateStamp(data.count, data.latest);
+  else if (data.type === 'result') renderResult(data);
+};
+worker.onerror = () => setStatus('検索の準備に失敗しました。ページを開き直してください');
+
+resultsEl.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-page]');
   if (!btn || btn.disabled) return;
-  renderPage(Number(btn.dataset.page), true);
+  scrollOnResult = true;
+  worker.postMessage({ type: 'page', id: searchId, page: Number(btn.dataset.page) });
 });
 
 document.getElementById('searchBtn').addEventListener('click', () => search(document.getElementById('wordInput').value));
 document.getElementById('wordInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') search(e.target.value);
 });
-document.getElementById('reloadBtn').addEventListener('click', loadData);
+document.getElementById('reloadBtn').addEventListener('click', () => worker.postMessage({ type: 'load' }));
 
-loadData();
+worker.postMessage({ type: 'load' });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
