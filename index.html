@@ -317,8 +317,9 @@ function splitSentences(text) {
   if (!text) return [];
   const cleaned = text.replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
   // 「. ! ?」(と閉じる引用符)のあとが空白で、次が文の始まりらしいところだけで区切る。
-  // 3.5 や bbc.com の点では区切らない。
-  const parts = cleaned.split(/(?<=[.!?]["'”’)]*) (?=["'“‘(]*[A-Z0-9£$€])/);
+  // 3.5 や bbc.com の点では区切らない。後読み (?<=) は iPadOS 16.3 以前で
+  // アプリ全体が動かなくなるので使わず、いったん改行に置きかえてから分ける。
+  const parts = cleaned.replace(/([.!?]["'”’)]*) (?=["'“‘(]*[A-Z0-9£$€])/g, '$1\n').split('\n');
   const sentences = [];
   let buffer = '';
   for (const part of parts) {
@@ -330,7 +331,7 @@ function splitSentences(text) {
   }
   if (buffer) sentences.push(buffer);
   // 本文の最後が途中で切れているときは、その切れはしを出さない
-  if (sentences.length > 1 && !/[.!?]["'”’)]*$/.test(sentences.at(-1))) sentences.pop();
+  if (sentences.length > 1 && !/[.!?]["'”’)]*$/.test(sentences[sentences.length - 1])) sentences.pop();
   return sentences.filter(s => s.split(' ').length >= 3);
 }
 
@@ -451,9 +452,34 @@ document.getElementById('searchBtn').addEventListener('click', () => search(docu
 document.getElementById('wordInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') search(e.target.value);
 });
-document.getElementById('reloadBtn').addEventListener('click', loadData);
+document.getElementById('reloadBtn').addEventListener('click', () => updateReady ? location.reload() : loadData());
 
 loadData();
+
+// ホーム画面のアプリは、閉じたつもりでも裏に残り、開き直しても読み込み直されないことがある。
+// 戻ってきたときに公開中の画面と見くらべ、変わっていたら読み込み直す。検索中なら再読込ボタンまで待つ。
+let updateReady = false;
+let currentPageText = null;
+async function checkForUpdate() {
+  try {
+    const res = await fetch('./', { cache: 'no-store' });
+    // 圏外でService Workerが保存した画面を返したときも、同じ内容なので何も起きない
+    if (!res.ok) return;
+    const text = await res.text();
+    if (currentPageText === null) currentPageText = text;
+    if (text === currentPageText) return;
+    updateReady = true;
+    if (document.getElementById('wordInput').value.trim()) {
+      setStatus('新しい版があります。「最新データを再読込」で切り替わります');
+    } else {
+      location.reload();
+    }
+  } catch (e) { /* 圏外 */ }
+}
+checkForUpdate();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkForUpdate();
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
