@@ -339,9 +339,15 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// iPadやiPhoneのキーボードは ' を ’ に変えて入力するので、どちらでも同じ単語として探す
+function wordPattern(word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’‘]/g, "['’‘]");
+  return '\\b(' + escaped + ')\\b';
+}
+
 function highlightWord(sentence, word) {
   const escaped = escapeHtml(sentence);
-  const re = new RegExp('\\b(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi');
+  const re = new RegExp(wordPattern(word), 'gi');
   return escaped.replace(re, '<mark>$1</mark>');
 }
 
@@ -363,7 +369,7 @@ function search(word) {
     return;
   }
 
-  const re = new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  const re = new RegExp(wordPattern(word), 'i');
   const found = [];
   const seenSentences = new Set();
   const sorted = [...articles].sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));

@@ -14,4 +14,12 @@ same('"We won the game."', '"What a great day!" he said loudly.', 'Then they lef
 assert.deepEqual(split("I don&#x27;t know why. She&#x27;s here now."), ["I don't know why.", "She's here now."]);
 assert.deepEqual(split('The first one is complete. This one was cut off in the'), ['The first one is complete.']);
 assert.deepEqual(split('No full stop at all'), ['No full stop at all']);
+
+// iPadの ’ でも、ふつうの ' でも同じ文が見つかる
+const patternSrc = html.slice(html.indexOf('function wordPattern'), html.indexOf('function highlightWord'));
+const wordPattern = new Function(patternSrc + '; return wordPattern;')();
+for (const typed of ["don't", 'don’t']) {
+  const re = new RegExp(wordPattern(typed), 'i');
+  assert.ok(re.test("I don't know.") && re.test('I don’t know.') && !re.test('I dont know.'));
+}
 console.log('すべてのテストに通りました');
