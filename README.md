@@ -15,7 +15,8 @@ BBCの記事から、調べたい英単語を含む例文を探すWebアプリ(P
 
 | ファイル | 内容 |
 |---|---|
-| `index.html` | 画面、検索、記事データの読み込みと端末への保存 |
+| `index.html` | 画面と起動アニメーション |
+| `search-worker.js` | 記事データの読み込みと端末への保存、文の区切り、検索(画面とは別のスレッドで動く) |
 | `service-worker.js` | 画面のオフライン対応 |
 | `scripts/fetch-articles.mjs` | 記事の取得 |
 | `scripts/store.mjs` | 重複の削除、月別の保存、分割前の `articles.json` からの移行 |
@@ -24,5 +25,9 @@ BBCの記事から、調べたい英単語を含む例文を探すWebアプリ(P
 
 ```
 node tests/store.test.mjs
-node tests/split.test.mjs
+node tests/search.test.mjs
 ```
+
+## フォント
+
+題字には Newsreader Bold Italic(© The Newsreader Project Authors、SIL Open Font License 1.1)から必要な文字だけを抜き出して、`index.html` に入れています。

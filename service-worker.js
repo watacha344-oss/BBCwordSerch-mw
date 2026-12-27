@@ -1,8 +1,8 @@
 // アプリの画面をオフラインでも開けるようにする。
-// 記事データは index.html が月ごとに 'bbc-data' へ保存するので、ここでは扱わない。
-const CACHE_NAME = 'bbc-word-search-v2';
+// 記事データは search-worker.js が月ごとに 'bbc-data' へ保存するので、ここでは扱わない。
+const CACHE_NAME = 'bbc-word-search-v3';
 const DATA_CACHE = 'bbc-data';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './search-worker.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
