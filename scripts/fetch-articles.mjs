@@ -1,9 +1,9 @@
 // Fetches many BBC RSS feeds, then fetches each NEW article's full page
 // to extract the article body (not just the short RSS summary), and merges
-// everything into data/articles.json (deduped by link, capped at MAX_ARTICLES).
+// everything into data/YYYY-MM.json (see store.mjs; deduped by link and sentence).
 // Run with: node scripts/fetch-articles.mjs   (from the repo root)
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { add, load, save } from './store.mjs';
 
 const FEEDS = [
   { url: 'http://feeds.bbci.co.uk/news/rss.xml', tag: 'Top Stories' },
@@ -18,8 +18,8 @@ const FEEDS = [
   { url: 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml', tag: 'Entertainment' },
 ];
 
-const DATA_PATH = 'data/articles.json';
-const MAX_ARTICLES = 15000;    // GitHub rejects files over 100MB; ~5KB/article keeps this under that
+const DATA_DIR = 'data';
+const MIN_ARTICLES = 15000;    // oldest months are dropped only while at least this many remain
 const MAX_NEW_PER_RUN = 200;   // safety cap so one run can't fetch forever
 const BODY_CHAR_LIMIT = 6000;  // per-article cap so the JSON file stays reasonable
 const REQUEST_DELAY_MS = 250;  // be polite to BBC's servers between article fetches
@@ -95,17 +95,7 @@ async function fetchArticleBody(link) {
 }
 
 async function main() {
-  mkdirSync('data', { recursive: true });
-
-  let existing = [];
-  if (existsSync(DATA_PATH)) {
-    try {
-      existing = JSON.parse(readFileSync(DATA_PATH, 'utf-8'));
-    } catch {
-      existing = [];
-    }
-  }
-  const existingLinks = new Set(existing.map((a) => a.link));
+  const store = load(DATA_DIR);
 
   // 1) Pull all feeds and collect items not already stored (dedup across feeds too)
   const candidateMap = new Map(); // link -> item
@@ -113,7 +103,7 @@ async function main() {
     try {
       const items = await fetchFeed(feed);
       for (const item of items) {
-        if (item.link && item.title && !existingLinks.has(item.link) && !candidateMap.has(item.link)) {
+        if (item.link && item.title && !store.links.has(item.link) && !candidateMap.has(item.link)) {
           candidateMap.set(item.link, item);
         }
       }
@@ -135,7 +125,7 @@ async function main() {
     } catch (e) {
       console.error(`Body fetch failed for ${item.link}: ${e.message}`);
     }
-    existing.push({
+    add(store, {
       title: item.title,
       description: item.description,
       body,
@@ -148,11 +138,8 @@ async function main() {
     await sleep(REQUEST_DELAY_MS);
   }
 
-  existing.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-  if (existing.length > MAX_ARTICLES) existing = existing.slice(0, MAX_ARTICLES);
-
-  writeFileSync(DATA_PATH, JSON.stringify(existing));
-  console.log(`Done. ${addedCount} new article(s) added (with full body). Total stored: ${existing.length}`);
+  const total = save(store, MIN_ARTICLES);
+  console.log(`Done. ${addedCount} new article(s) added (with full body). Total stored: ${total}`);
 }
 
 main().catch((e) => {

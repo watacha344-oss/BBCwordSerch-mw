@@ -200,7 +200,7 @@
   </div>
 
   <footer>
-    記事はGitHub Actionsが3時間ごとに自動取得し、このページと同じリポジトリ内のdata/articles.jsonに保存しています。ページを開いていない間も裏で収集は続きます。
+    記事はGitHub Actionsが3時間ごとに自動取得し、このページと同じリポジトリ内に月ごとに分けて保存しています。一度読み込んだ記事は端末にも残るので、オフラインでも検索できます。ページを開いていない間も裏で収集は続きます。
   </footer>
 </div>
 
@@ -229,16 +229,83 @@ function updateStamp() {
   stamp.innerHTML = `記事: ${articles.length}件<br>最終取得: ${d.toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}`;
 }
 
+const DATA_CACHE = 'bbc-data';   // service-worker.js と同じ名前
+
+// 1か月分を読む。版(v)が同じなら端末に保存したものを使い、通信しない。
+async function loadMonth(cache, { month, v }) {
+  const path = `data/${month}.json`;
+  const url = `${path}?v=${v}`;
+  const hit = cache && await cache.match(url);
+  if (hit) return hit.json();
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (cache) {
+      const copy = res.clone();
+      await cache.delete(path, { ignoreSearch: true });
+      await cache.put(url, copy).catch(() => {});  // 空き容量が足りなくても表示は続ける
+    }
+    return await res.json();
+  } catch (e) {
+    // 圏外なら、前の版でも保存してあるものを使う
+    const old = cache && await cache.match(path, { ignoreSearch: true });
+    if (old) return old.json();
+    throw e;
+  }
+}
+
+async function loadIndex(cache) {
+  const url = 'data/index.json';
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.status === 404) return { index: null };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (cache) await cache.put(url, res.clone()).catch(() => {});
+    return { index: await res.json() };
+  } catch (e) {
+    const old = cache && await cache.match(url);
+    if (old) return { index: await old.json(), offline: true };
+    throw e;
+  }
+}
+
 async function loadData() {
   setStatus('データを読み込んでいます…');
   try {
-    const res = await fetch('data/articles.json?t=' + Date.now());
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    articles = await res.json();
-    setStatus(articles.length > 0 ? '読み込み完了' : 'まだ記事がありません(初回のActions実行を待ってください)');
+    const cache = 'caches' in window ? await caches.open(DATA_CACHE).catch(() => null) : null;
+    const { index, offline } = await loadIndex(cache);
+    if (!index) {
+      // 月別のファイルがまだないとき(初回のActionsが終わるまで)は、分割する前のファイルを読む
+      const res = await fetch('data/articles.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      articles = await res.json();
+      setStatus('読み込み完了');
+    } else {
+      let done = 0;
+      const total = index.months.length;
+      const parts = await Promise.allSettled(index.months.map(async (m) => {
+        const list = await loadMonth(cache, m);
+        setStatus(`データを読み込んでいます… ${++done}/${total}か月分`);
+        return list;
+      }));
+      const loaded = parts.filter((p) => p.status === 'fulfilled');
+      if (total && !loaded.length) throw parts[0].reason;
+      articles = loaded.flatMap((p) => p.value);
+      if (cache) {
+        // 一覧からなくなった古い月を端末からも消す
+        const keep = new Set(['index.json', ...index.months.map((m) => m.month + '.json')]);
+        for (const req of await cache.keys()) {
+          if (!keep.has(new URL(req.url).pathname.split('/').pop())) await cache.delete(req);
+        }
+      }
+      const missing = total - loaded.length;
+      setStatus(missing ? `${missing}か月分を読み込めませんでした。「最新データを再読込」を押してください`
+        : offline ? 'オフライン: 保存した記事を表示しています'
+        : articles.length ? '読み込み完了' : 'まだ記事がありません(初回のActions実行を待ってください)');
+    }
   } catch (e) {
     setStatus('データの読み込みに失敗しました: ' + e.message);
-    articles = [];
+    // 再読込に失敗しても、すでに読み込んだ記事はそのまま使えるように残す
   }
   updateStamp();
 }
