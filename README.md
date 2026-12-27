@@ -24,4 +24,5 @@ BBCの記事から、調べたい英単語を含む例文を探すWebアプリ(P
 
 ```
 node tests/store.test.mjs
+node tests/split.test.mjs
 ```
