@@ -349,6 +349,17 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// リンクは http/https のみ許可する。escapeHtml は javascript: / data: スキームを
+// 無効化しないため、クリックで任意JSが走るのを防ぐにはスキーム検証が要る。
+function safeHttpUrl(u) {
+  try {
+    const x = new URL(u, location.href);
+    return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function setStatus(text) {
   document.getElementById('statusText').textContent = text;
 }
@@ -423,7 +434,7 @@ function renderResult(r) {
       <div class="meta">
         <span class="tag">${escapeHtml(tag || '')}</span>
         <span>${timeAgo(pubDate)}</span>
-        ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener">記事を見る →</a>` : ''}
+        ${(() => { const safe = safeHttpUrl(link); return safe ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">記事を見る →</a>` : ''; })()}
       </div>
     </div>
   `).join('');
