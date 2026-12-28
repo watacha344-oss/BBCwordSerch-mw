@@ -3,6 +3,7 @@
 // everything into data/YYYY-MM.json (see store.mjs; deduped by link and sentence).
 // Run with: node scripts/fetch-articles.mjs   (from the repo root)
 
+import { pathToFileURL } from 'node:url';
 import { add, load, save } from './store.mjs';
 
 const FEEDS = [
@@ -29,7 +30,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function stripHtml(str) {
+export function stripHtml(str) {
   // エンティティを先に復号し、そのあとでタグを除去する。順序が逆だと
   // `&lt;img onerror=...&gt;` が復号後に生タグへ戻り、保存データに残ってしまう。
   return (str || '')
@@ -46,7 +47,7 @@ function stripHtml(str) {
 
 // 取得対象は BBC のドメインに限定する（CI 内の SSRF と、javascript:/data:
 // など不正スキームのリンク保存を防ぐ）。
-function isBbcUrl(u) {
+export function isBbcUrl(u) {
   try {
     const x = new URL(u);
     return (x.protocol === 'http:' || x.protocol === 'https:') && /(^|\.)bbc\.(co\.uk|com)$/i.test(x.hostname);
@@ -60,7 +61,7 @@ function extractTag(block, tag) {
   return m ? stripHtml(m[1]) : '';
 }
 
-function parseRss(xml, tagName) {
+export function parseRss(xml, tagName) {
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
   return items.map((block) => ({
     title: extractTag(block, 'title'),
@@ -155,7 +156,10 @@ async function main() {
   console.log(`Done. ${addedCount} new article(s) added (with full body). Total stored: ${total}`);
 }
 
-main().catch((e) => {
-  console.error('Fatal error:', e);
-  process.exit(1);
-});
+// テストから読みこんだときは取得を始めない
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error('Fatal error:', e);
+    process.exit(1);
+  });
+}
