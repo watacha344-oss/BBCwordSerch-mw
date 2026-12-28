@@ -3,19 +3,20 @@
 // everything into data/YYYY-MM.json (see store.mjs; deduped by link and sentence).
 // Run with: node scripts/fetch-articles.mjs   (from the repo root)
 
+import { pathToFileURL } from 'node:url';
 import { add, load, save } from './store.mjs';
 
 const FEEDS = [
-  { url: 'http://feeds.bbci.co.uk/news/rss.xml', tag: 'Top Stories' },
-  { url: 'http://feeds.bbci.co.uk/news/world/rss.xml', tag: 'World' },
-  { url: 'http://feeds.bbci.co.uk/news/uk/rss.xml', tag: 'UK' },
-  { url: 'http://feeds.bbci.co.uk/news/politics/rss.xml', tag: 'Politics' },
-  { url: 'http://feeds.bbci.co.uk/news/business/rss.xml', tag: 'Business' },
-  { url: 'http://feeds.bbci.co.uk/news/technology/rss.xml', tag: 'Technology' },
-  { url: 'http://feeds.bbci.co.uk/news/science_and_environment/rss.xml', tag: 'Science' },
-  { url: 'http://feeds.bbci.co.uk/news/health/rss.xml', tag: 'Health' },
-  { url: 'http://feeds.bbci.co.uk/news/education/rss.xml', tag: 'Education' },
-  { url: 'http://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml', tag: 'Entertainment' },
+  { url: 'https://feeds.bbci.co.uk/news/rss.xml', tag: 'Top Stories' },
+  { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', tag: 'World' },
+  { url: 'https://feeds.bbci.co.uk/news/uk/rss.xml', tag: 'UK' },
+  { url: 'https://feeds.bbci.co.uk/news/politics/rss.xml', tag: 'Politics' },
+  { url: 'https://feeds.bbci.co.uk/news/business/rss.xml', tag: 'Business' },
+  { url: 'https://feeds.bbci.co.uk/news/technology/rss.xml', tag: 'Technology' },
+  { url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', tag: 'Science' },
+  { url: 'https://feeds.bbci.co.uk/news/health/rss.xml', tag: 'Health' },
+  { url: 'https://feeds.bbci.co.uk/news/education/rss.xml', tag: 'Education' },
+  { url: 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml', tag: 'Entertainment' },
 ];
 
 const DATA_DIR = 'data';
@@ -29,17 +30,30 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function stripHtml(str) {
+export function stripHtml(str) {
+  // エンティティを先に復号し、そのあとでタグを除去する。順序が逆だと
+  // `&lt;img onerror=...&gt;` が復号後に生タグへ戻り、保存データに残ってしまう。
   return (str || '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/<[^>]*>/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// 取得対象は BBC のドメインに限定する（CI 内の SSRF と、javascript:/data:
+// など不正スキームのリンク保存を防ぐ）。
+export function isBbcUrl(u) {
+  try {
+    const x = new URL(u);
+    return (x.protocol === 'http:' || x.protocol === 'https:') && /(^|\.)bbc\.(co\.uk|com)$/i.test(x.hostname);
+  } catch (e) {
+    return false;
+  }
 }
 
 function extractTag(block, tag) {
@@ -47,7 +61,7 @@ function extractTag(block, tag) {
   return m ? stripHtml(m[1]) : '';
 }
 
-function parseRss(xml, tagName) {
+export function parseRss(xml, tagName) {
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
   return items.map((block) => ({
     title: extractTag(block, 'title'),
@@ -103,7 +117,7 @@ async function main() {
     try {
       const items = await fetchFeed(feed);
       for (const item of items) {
-        if (item.link && item.title && !store.links.has(item.link) && !candidateMap.has(item.link)) {
+        if (item.link && isBbcUrl(item.link) && item.title && !store.links.has(item.link) && !candidateMap.has(item.link)) {
           candidateMap.set(item.link, item);
         }
       }
@@ -142,7 +156,10 @@ async function main() {
   console.log(`Done. ${addedCount} new article(s) added (with full body). Total stored: ${total}`);
 }
 
-main().catch((e) => {
-  console.error('Fatal error:', e);
-  process.exit(1);
-});
+// テストから読みこんだときは取得を始めない
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error('Fatal error:', e);
+    process.exit(1);
+  });
+}

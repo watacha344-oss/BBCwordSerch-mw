@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<!-- GitHub Pages 用。vercel.json の CSP と同じ内容にする（frame-ancestors だけは meta では効かない） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BBC WORD SEARCH</title>
 <link rel="manifest" href="manifest.json">
@@ -349,6 +351,17 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// リンクは http/https のみ許可する。escapeHtml は javascript: / data: スキームを
+// 無効化しないため、クリックで任意JSが走るのを防ぐにはスキーム検証が要る。
+function safeHttpUrl(u) {
+  try {
+    const x = new URL(u, location.href);
+    return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function setStatus(text) {
   document.getElementById('statusText').textContent = text;
 }
@@ -423,7 +436,7 @@ function renderResult(r) {
       <div class="meta">
         <span class="tag">${escapeHtml(tag || '')}</span>
         <span>${timeAgo(pubDate)}</span>
-        ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener">記事を見る →</a>` : ''}
+        ${(() => { const safe = safeHttpUrl(link); return safe ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">記事を見る →</a>` : ''; })()}
       </div>
     </div>
   `).join('');
